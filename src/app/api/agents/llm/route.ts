@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { exigirAcesso } from "@/lib/auth/rotas";
 import {
   effectiveAgentLlmModel,
   effectiveLlmApiKey,
@@ -13,7 +14,9 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 /** Status da chave LLM do membro (nunca devolve a chave completa). */
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const recusado = await exigirAcesso(req, "leitura");
+  if (recusado) return recusado;
   const key = effectiveLlmApiKey();
   const conn = loadLlmConnection();
   const fromEnv = Boolean(
@@ -36,6 +39,8 @@ export async function GET() {
  * Body: { apiKey?: "sk-ant-...", model?: "claude-haiku-4-5", emberModel?: "claude-sonnet-4-5", agentModels?: Record<string, string> }
  */
 export async function POST(req: NextRequest) {
+  const recusado = await exigirAcesso(req, "dono");
+  if (recusado) return recusado;
   const body = await req.json().catch(() => ({}));
   const hasApiKeyField = typeof body.apiKey === "string" && body.apiKey.trim().length > 0;
   const apiKey = typeof body.apiKey === "string" ? body.apiKey.trim() : "";

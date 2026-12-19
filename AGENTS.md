@@ -37,6 +37,10 @@ Toda ação de tela nova precisa de ferramenta em `src/lib/mcp/tools.ts`. Nívei
 
 Caso clássico da live: “na tela de funil, ponha farol vermelho nas oportunidades com problema com o Cláudio” → ferramenta `crm_farol_funil` + estilo em `src/crm-grafite/styles/telas/funil.css` (cor só por `var(--v4-…)`).
 
+## Rota nova em `src/app/api`
+
+Toda rota começa com `exigirAcesso` (ou `exigirRotinaOuAcesso`, se uma rotina também chama), de `src/lib/auth/rotas.ts`. Esconder o botão na tela não protege a rota.
+
 ## Como criar um agente novo (2–3 h)
 
 1. Adicione o slug em `crm.config.ts` → `agentes`.

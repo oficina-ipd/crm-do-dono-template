@@ -214,7 +214,7 @@ You paste the keys. The repo does what can be automated (`npm run setup`, `npm r
 - **Local demo:** state in the browser. No Supabase, no telemetry from me.
 - **Production:** the database is **your** Supabase project. I don’t hold the key.
 - **AI:** the Anthropic key (if you set one) is **yours**. Without a key, agents use local rules — more limited, but honest.
-- **MCP (Cursor / GrokBot):** tools on your CRM, with a token **you** control. Local smoke test:
+- **MCP (Cursor / GrokBot):** tools on your CRM, with a token **you** control. Smoke test on your own computer, in demo mode (this token is refused once the site is live; create yours with `IMPLEMENTAR.md`, step 5):
 
 ```bash
 curl -s -H "Authorization: Bearer crm_demo_escrita" \

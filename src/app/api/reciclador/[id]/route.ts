@@ -1,13 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
+import { exigirAcesso } from "@/lib/auth/rotas";
 import { atualizarCampanhaReciclador, obterDetalheCampanha } from "@/lib/reciclador";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   ctx: { params: Promise<{ id: string }> },
 ) {
+  const recusado = await exigirAcesso(req, "leitura");
+  if (recusado) return recusado;
   const { id } = await ctx.params;
   const detalhe = await obterDetalheCampanha(id);
   if (!detalhe.campanha) {
@@ -23,6 +26,8 @@ async function handleUpdate(
   try {
     const { id } = await ctx.params;
     const body = await req.json().catch(() => ({}));
+    const recusado = await exigirAcesso(req, "dono");
+    if (recusado) return recusado;
     const detalhe = await atualizarCampanhaReciclador(id, body);
     if (!detalhe.campanha) {
       return NextResponse.json({ ok: false, erro: "Campanha não encontrada." }, { status: 404 });

@@ -52,7 +52,7 @@ As sugestões ficam só em arquivo local. Não existe tabela no Supabase para el
 | --- | --- |
 | `CRM_CLAUDIO_AUTO_REPLY` | `1` liga o auto-atendimento do Cláudio |
 | `CRM_PILOT_AUTO` | `1` deixa o Pilot enviar sozinho (sem isso, só sugere) |
-| `CRON_SECRET` | Senha das rotas automáticas. Em produção, sem ela as rotas respondem 401 |
+| `CRON_SECRET` | Senha das rotas automáticas. Em produção, a rotina sem ela recebe 401; as telas usam a conta de quem entrou |
 | `AGENTES_DATA_DIR` | Pasta dos logs e sugestões (padrão `./data`) |
 
 Veja o `.env.example`. Nunca coloque valores reais em arquivos que vão para o Git.
@@ -75,7 +75,7 @@ curl -s -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/agents
 curl -s -H "Authorization: Bearer $CRON_SECRET" "http://localhost:3000/api/agents/log?limite=20"
 ```
 
-Sem `CRON_SECRET` no seu computador (fora de produção), pode omitir o cabeçalho.
+No modo demo do seu computador (`npm run dev`, sem Supabase), pode omitir o cabeçalho.
 
 O registro (`data/agentes-log.json`, últimos 500) guarda só o telefone mascarado, o motivo e os 80 primeiros caracteres da mensagem.
 

@@ -1,37 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
+import { exigirRotinaOuAcesso } from "@/lib/auth/rotas";
 import { executarTickReciclador } from "@/lib/reciclador";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-function requisicaoAutorizada(req: NextRequest): boolean {
-  const cronSecret = process.env.CRON_SECRET?.trim();
-  if (!cronSecret) return true;
-
-  const authHeader = req.headers.get("authorization") ?? "";
-  if (authHeader === `Bearer ${cronSecret}`) return true;
-
-  // Permite disparo manual via UI no mesmo domínio (POST same-origin)
-  if (req.method === "POST") {
-    const secFetchSite = req.headers.get("sec-fetch-site");
-    if (secFetchSite === "same-origin") return true;
-
-    const host = req.headers.get("host");
-    const origin = req.headers.get("origin");
-    const referer = req.headers.get("referer");
-    if (host) {
-      if (origin && origin.includes(host)) return true;
-      if (referer && referer.includes(host)) return true;
-    }
-  }
-
-  return false;
-}
-
 export async function GET(req: NextRequest) {
-  if (!requisicaoAutorizada(req)) {
-    return NextResponse.json({ ok: false, erro: "Não autorizado." }, { status: 401 });
-  }
+  const recusado = await exigirRotinaOuAcesso(req, "dono", { soRotina: true });
+  if (recusado) return recusado;
 
   try {
     const campanhaId = req.nextUrl.searchParams.get("campanhaId") || undefined;
@@ -54,9 +30,8 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  if (!requisicaoAutorizada(req)) {
-    return NextResponse.json({ ok: false, erro: "Não autorizado." }, { status: 401 });
-  }
+  const recusado = await exigirRotinaOuAcesso(req, "dono");
+  if (recusado) return recusado;
 
   try {
     const body = await req.json().catch(() => ({}));

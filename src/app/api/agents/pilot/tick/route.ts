@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requisicaoAgentesAutorizada } from "@/lib/agents/autorizacao";
+import { exigirRotinaOuAcesso } from "@/lib/auth/rotas";
 import { executarTickPilot } from "@/lib/agents/pilot-tick";
 
 export const dynamic = "force-dynamic";
@@ -11,9 +11,8 @@ function limiteDe(valor: unknown): number | undefined {
 }
 
 async function rodar(req: NextRequest, limite: unknown, ignorarJanela: boolean) {
-  if (!requisicaoAgentesAutorizada(req)) {
-    return NextResponse.json({ ok: false, erro: "Não autorizado." }, { status: 401 });
-  }
+  const recusado = await exigirRotinaOuAcesso(req, "dono", { soRotina: req.method === "GET" });
+  if (recusado) return recusado;
   try {
     const resultado = await executarTickPilot({ limite: limiteDe(limite), ignorarJanela });
     return NextResponse.json({ ok: true, ...resultado });
