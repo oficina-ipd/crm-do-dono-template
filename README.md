@@ -221,7 +221,7 @@ Você cola as chaves. O repositório faz o resto que dá para automatizar (`npm 
 - **Demo local:** estado no navegador. Sem Supabase, sem telemetria minha.
 - **Produção:** o banco é o **seu** projeto Supabase. Eu não tenho a chave.
 - **IA:** a chave Anthropic (se você colocar) é a **sua**. Sem chave, os agentes usam regras locais — mais limitados, mas honestos.
-- **MCP (Cursor / GrokBot):** tools no seu CRM, com token que **você** controla. Exemplo de teste local:
+- **MCP (Cursor / GrokBot):** tools no seu CRM, com token que **você** controla. Exemplo de teste no seu computador, em modo demo (no ar este token é recusado; crie o seu pelo `IMPLEMENTAR.md`, passo 5):
 
 ```bash
 curl -s -H "Authorization: Bearer crm_demo_escrita" \

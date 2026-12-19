@@ -173,7 +173,9 @@ function PainelLlm() {
   const carregar = useCallback(async () => {
     setFalhou(false);
     try {
-      const j = await (await fetch("/api/agents/llm")).json();
+      const r = await fetch("/api/agents/llm");
+      if (!r.ok) throw new Error();
+      const j = await r.json();
       setStatus({ configurada: Boolean(j.configurada), mascara: j.mascara ?? null, model: j.model ?? "", origem: j.origem ?? null });
     } catch {
       setFalhou(true);

@@ -24,10 +24,10 @@ export async function pedirJson<T>(url: string, init?: RequestInit): Promise<T> 
   const t = setTimeout(() => ctrl.abort(), TEMPO_LIMITE_MS);
   try {
     const r = await fetch(url, { cache: "no-store", ...init, signal: ctrl.signal, headers: { "Content-Type": "application/json", ...init?.headers } });
-    const corpo = (await r.json().catch(() => ({}))) as { ok?: boolean; erro?: string; error?: string };
+    const corpo = (await r.json().catch(() => ({}))) as { ok?: boolean; erro?: string; error?: string; code?: string };
     if (!r.ok || corpo.ok === false) {
       const msg =
-        r.status === 401
+        r.status === 401 && !corpo.code
           ? "O servidor não liberou este pedido. Quem instalou o CRM precisa liberar o acesso dos agentes."
           : semNomeTecnico(corpo.erro || corpo.error || `O servidor respondeu com erro (${r.status}).`);
       throw new ErroApi(msg, r.status);

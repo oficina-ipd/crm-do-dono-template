@@ -28,7 +28,9 @@ export function PainelWhatsApp({ compacto = false, podeConectar = true }: { comp
   const carregar = useCallback(async () => {
     setFalhou(false);
     try {
-      const j = (await (await fetch("/api/whatsapp?action=info")).json()) as Info;
+      const r = await fetch("/api/whatsapp?action=info");
+      if (!r.ok) throw new Error();
+      const j = (await r.json()) as Info;
       setInfo(j);
       if (j.sessionId) setSessao(await (await fetch(`/api/whatsapp?session=${encodeURIComponent(j.sessionId)}`)).json());
     } catch {

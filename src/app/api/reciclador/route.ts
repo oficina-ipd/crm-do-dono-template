@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { exigirAcesso } from "@/lib/auth/rotas";
 import { effectiveAgentLlmModel, temLlmKey } from "@/lib/agents/llm-store";
 import {
   acionarParadaEmergenciaGlobal,
@@ -12,6 +13,8 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 export async function GET(req: NextRequest) {
+  const recusado = await exigirAcesso(req, "leitura");
+  if (recusado) return recusado;
   try {
     const estado = await listarEstadoReciclador();
     const campanhaIdQuery = req.nextUrl.searchParams.get("campanhaId");
@@ -37,6 +40,10 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => ({}));
     const acao = typeof body.acao === "string" ? body.acao : "";
+    // Parar e registrar pedido de não receber: quem atende também pode. Criar campanha: só o dono.
+    const protege = ["emergencia", "parada_emergencia", "emergencia_global", "optout", "registrar_optout"].includes(acao);
+    const recusado = await exigirAcesso(req, protege ? "escrita" : "dono");
+    if (recusado) return recusado;
 
     if (acao === "emergencia" || acao === "parada_emergencia" || acao === "emergencia_global") {
       const res = await acionarParadaEmergenciaGlobal(

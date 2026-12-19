@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { exigirAcesso } from "@/lib/auth/rotas";
 import { importarCsvNaCampanha, obterDetalheCampanha } from "@/lib/reciclador";
 
 export const dynamic = "force-dynamic";
@@ -28,6 +29,8 @@ export async function POST(
   req: NextRequest,
   ctx: { params: Promise<{ id: string }> },
 ) {
+  const recusado = await exigirAcesso(req, "dono");
+  if (recusado) return recusado;
   try {
     const { id } = await ctx.params;
     const csvText = await extrairCsvDaRequisicao(req);

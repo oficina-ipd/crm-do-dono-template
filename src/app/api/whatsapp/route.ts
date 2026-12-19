@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { exigirAcesso } from "@/lib/auth/rotas";
 import {
   getWhatsAppProvider,
   newIdempotencyKey,
@@ -18,6 +19,8 @@ function appOrigin(req: NextRequest): string {
 
 /** Status / QR / info do provedor ativo. */
 export async function GET(req: NextRequest) {
+  const recusado = await exigirAcesso(req, "leitura");
+  if (recusado) return recusado;
   const provider = getWhatsAppProvider();
   const sessionId = req.nextUrl.searchParams.get("session") ?? undefined;
   const action = req.nextUrl.searchParams.get("action") ?? "status";
@@ -42,12 +45,17 @@ export async function GET(req: NextRequest) {
     });
   }
 
+  // Quem lê o QR conecta o WhatsApp: só o dono recebe o código.
+  const podeVerQr = (await exigirAcesso(req, "dono")) === null;
+
   if (action === "qr" && sessionId) {
+    if (!podeVerQr) return NextResponse.json({ ok: false, erro: "Só o dono do CRM conecta o WhatsApp." }, { status: 403 });
     const qr = await provider.getQr(sessionId);
     return NextResponse.json({ sessionId, ...qr, provider: provider.id });
   }
 
   const status = await provider.status(sessionId);
+  if (!podeVerQr) return NextResponse.json({ ...status, qr: null });
   if ((status.status === "qr" || status.status === "pending") && status.sessionId) {
     const qr = await provider.getQr(status.sessionId).catch(() => ({ qr: null, expiresAt: null }));
     return NextResponse.json({ ...status, qr: qr.qr ?? status.qr, qrExpiresAt: qr.expiresAt });
@@ -64,6 +72,8 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => ({}));
   const action = String(body.action ?? "status");
+  const recusado = await exigirAcesso(req, action === "send" ? "escrita" : "dono");
+  if (recusado) return recusado;
   const providerId = resolveProviderId();
 
   if (action === "save_key") {

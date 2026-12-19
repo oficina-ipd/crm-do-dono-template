@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.4.1 — 2026-12-18
+
+### Segurança
+
+- **MCP:** os tokens de demonstração, que são públicos, só valem com `npm run dev`, em localhost e sem Supabase. No ar são recusados, mesmo se copiados para as variáveis do servidor. O `IMPLEMENTAR.md` agora ensina a criar o seu token.
+- **Rotas internas:** Relance, WhatsApp, chave de IA e agentes passam a exigir a conta de um operador, com o papel certo. Antes respondiam sem login.
+- **Rotinas (`tick`):** valem com `CRON_SECRET` ou com a conta do dono. O cabeçalho de origem, que pode ser forjado, não libera mais.
+
+### O que muda para quem já instalou
+
+- Troque o token do MCP se estiver usando um de demonstração.
+- Relance, agentes e Integrações pedem entrada em `/entrar`. Sem Supabase, funcionam só no modo demo do seu computador.
+
 ## 1.4.0 — 2026-11-20
 
 ### Agentes (da branch `feat/agentes-v2`, antes no PR #4)

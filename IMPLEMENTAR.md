@@ -76,20 +76,36 @@ O limite de tentativas de entrada vale por servidor. Se você rodar mais de uma 
 3. Deploy
 4. Atualizar `NEXT_PUBLIC_APP_URL` e as Redirect URLs do Supabase
 
-## 5. MCP no Cursor (1 clique)
+### Rotas do CRM no ar
 
-Em Integrações, ou cole em `~/.cursor/mcp.json`:
+Publicado, o CRM só responde a quem entrou com a própria conta (passo 3). Sem Supabase, Relance, agentes e Integrações ficam fechados no servidor: o modo demo completo é só no seu computador.
+
+Se uma rotina for chamar `/api/reciclador/tick` ou `/api/agents/pilot/tick`, crie também a `CRON_SECRET` (o comando do passo 5 gera uma).
+
+## 5. MCP no Cursor
+
+Primeiro crie o seu token, um valor longo que só você conhece:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Cole o resultado na Vercel, em **Settings › Environment Variables**, como `CRM_MCP_TOKEN_ESCRITA`, e publique de novo. Para quem só vai consultar, crie outro em `CRM_MCP_TOKEN_LEITURA`. Trate o token como senha.
+
+Depois, cole em `~/.cursor/mcp.json`:
 
 ```json
 {
   "mcpServers": {
     "crm-do-dono": {
       "url": "https://SEU_DOMINIO/api/mcp/crm",
-      "headers": { "Authorization": "Bearer crm_demo_escrita" }
+      "headers": { "Authorization": "Bearer SEU_TOKEN" }
     }
   }
 }
 ```
+
+Os tokens de demonstração que aparecem no README só funcionam no seu computador, com `npm run dev` e sem banco ligado. No ar, são recusados.
 
 Local sem deploy:
 

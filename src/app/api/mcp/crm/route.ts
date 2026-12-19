@@ -1,34 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHash } from "crypto";
 import { callTool, listToolsForNivel, MCP_TOOLS } from "@/lib/mcp/tools";
-import { nivelValido, type CrmMcpNivel } from "@/lib/mcp/niveis";
+import { autenticarMcp, ehTokenDemo, tokenRecebido, TOKENS_DEMO } from "@/lib/mcp/autenticar";
+import { modoDemoLocal } from "@/lib/auth/modo-demo";
 import { estadoExemplo } from "@/data/exemplo";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-type Sessao = { nivel: CrmMcpNivel; nome: string };
-
-/** Tokens de demo via env: CRM_MCP_TOKEN_LEITURA / ESCRITA / ADMIN (valor em texto claro). */
-function autenticar(req: NextRequest): Sessao | null {
-  const auth = req.headers.get("authorization") ?? "";
-  const raw = auth.startsWith("Bearer ") ? auth.slice(7).trim() : req.headers.get("x-crm-mcp-token")?.trim();
-  if (!raw) return null;
-  const mapa: { env: string; nivel: CrmMcpNivel; nome: string }[] = [
-    { env: "CRM_MCP_TOKEN_ADMIN", nivel: "admin", nome: "admin" },
-    { env: "CRM_MCP_TOKEN_ESCRITA", nivel: "escrita", nome: "escrita" },
-    { env: "CRM_MCP_TOKEN_LEITURA", nivel: "leitura", nome: "leitura" },
-  ];
-  for (const m of mapa) {
-    const v = process.env[m.env];
-    if (v && v === raw) return { nivel: m.nivel, nome: m.nome };
-  }
-  // Fallback demos estáveis para onboarding (documentados no .env.example)
-  if (raw === "crm_demo_leitura") return { nivel: "leitura", nome: "demo-leitura" };
-  if (raw === "crm_demo_escrita") return { nivel: "escrita", nome: "demo-escrita" };
-  if (raw === "crm_demo_admin") return { nivel: "admin", nome: "demo-admin" };
-  return null;
-}
 
 function audit(evento: string, detalhe: Record<string, unknown>) {
   console.info("[mcp]", evento, JSON.stringify(detalhe));
@@ -36,9 +14,11 @@ function audit(evento: string, detalhe: Record<string, unknown>) {
 
 /** JSON-RPC mínimo compatível com clientes MCP HTTP. */
 export async function POST(req: NextRequest) {
-  const sessao = autenticar(req);
+  const sessao = autenticarMcp(req.headers);
   if (!sessao) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const token = tokenRecebido(req.headers);
+    const dica = token && ehTokenDemo(token) ? { dica: "Token de demonstração só vale no seu computador, sem banco ligado. Crie o seu: IMPLEMENTAR.md, passo 5." } : {};
+    return NextResponse.json({ error: "Unauthorized", ...dica }, { status: 401 });
   }
   const body = await req.json().catch(() => null);
   if (!body || typeof body !== "object") {
@@ -124,12 +104,12 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET(req: NextRequest) {
-  const sessao = autenticar(req);
+  const sessao = autenticarMcp(req.headers);
   if (!sessao) {
     return NextResponse.json({
       name: "crm-do-dono MCP",
       auth: "Bearer <token> ou x-crm-mcp-token",
-      demos: ["crm_demo_leitura", "crm_demo_escrita", "crm_demo_admin"],
+      ...(modoDemoLocal(req.headers) ? { demos: Object.keys(TOKENS_DEMO) } : {}),
       tools: MCP_TOOLS.map((t) => t.name),
     });
   }
